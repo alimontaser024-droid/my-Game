@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f8ff">
+  <title>أبطال السلامة الرقمية</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f2f8ff;
+      --surface: #fff;
+      --surface-soft: #e8f4fc;
+      --text: #20264a;
+      --muted: #68708f;
+      --primary: #287fc0;
+      --primary-dark: #1c639b;
+      --button-text: #fff;
+      --accent: #70bdec;
+      --border: #d7e8f5;
+      --success: #21865b;
+      --success-bg: #e5f8ee;
+      --error: #b7414c;
+      --error-bg: #fff0f0;
+      --hover-glow: rgb(40 127 192 / 23%);
+      --cursor-glow: rgb(40 127 192 / 12%);
+      --shadow: 0 16px 40px rgb(45 53 103 / 10%);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #16212b;
+      --surface: #202d39;
+      --surface-soft: #2b3d4d;
+      --text: #f1f2ff;
+      --muted: #b5c5d5;
+      --primary: #79bff0;
+      --primary-dark: #a4d8fa;
+      --button-text: #172532;
+      --accent: #78c5f3;
+      --border: #405466;
+      --success: #8fe0b5;
+      --success-bg: #203d35;
+      --error: #ff9a9f;
+      --error-bg: #482d38;
+      --hover-glow: rgb(121 191 240 / 28%);
+      --cursor-glow: rgb(121 191 240 / 15%);
+      --shadow: 0 16px 40px rgb(0 0 0 / 22%);
+    }
+
+    :root[data-character="girl"] {
+      --bg: #fff5f9;
+      --surface-soft: #ffebf2;
+      --primary: #d94f83;
+      --primary-dark: #ae3564;
+      --accent: #f58bb1;
+      --border: #f1d5e0;
+      --hover-glow: rgb(217 79 131 / 23%);
+      --cursor-glow: rgb(217 79 131 / 12%);
+    }
+
+    :root[data-theme="dark"][data-character="girl"] {
+      --bg: #281923;
+      --surface: #35232e;
+      --surface-soft: #462e3d;
+      --text: #fff1f6;
+      --muted: #d5b9c7;
+      --primary: #f28bb4;
+      --primary-dark: #ffb1cd;
+      --button-text: #321b27;
+      --accent: #f59abc;
+      --border: #624255;
+      --hover-glow: rgb(242 139 180 / 28%);
+      --cursor-glow: rgb(242 139 180 / 15%);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 8%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 25rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      transition: background-color .2s, color .2s;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      background: radial-gradient(220px circle at var(--pointer-x, 50%) var(--pointer-y, 50%), var(--cursor-glow), transparent 78%);
+      content: "";
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s ease;
+    }
+
+    body.pointer-glow::before { opacity: 1; }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(100% - 32px, 900px);
+      margin: 0 auto;
+      padding: 22px 0 48px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--accent);
+      font-size: 1.45rem;
+    }
+
+    .toolbar { display: flex; gap: 8px; }
+
+    .icon-button, .secondary-button, .primary-button, .choice, .stage-button {
+      border: 0;
+      cursor: pointer;
+      transition: transform .15s, background-color .15s, border-color .15s;
+    }
+
+    button:not(:disabled):hover, input:hover, .student-badge:hover, .badge-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--hover-glow), 0 0 20px var(--hover-glow);
+    }
+
+    button:not(:disabled):hover { transform: translateY(-2px); }
+
+    .icon-button {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.15rem;
+    }
+
+    .panel {
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .welcome {
+      padding: clamp(24px, 6vw, 52px);
+      text-align: center;
+    }
+
+    .hero-art {
+      display: grid;
+      width: 116px;
+      height: 116px;
+      margin: 0 auto 16px;
+      place-items: center;
+      border-radius: 36px;
+      background: var(--surface-soft);
+      font-size: 4.5rem;
+    }
+
+    h1, h2, p { margin-top: 0; }
+    h1 { margin-bottom: 10px; font-size: clamp(1.7rem, 5vw, 2.5rem); }
+    .lead { max-width: 560px; margin: 0 auto 25px; color: var(--muted); line-height: 1.8; }
+    .section-label { margin: 24px 0 12px; font-weight: 800; }
+
+    .character-picker {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .character-option {
+      min-width: 142px;
+      padding: 14px 20px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .character-option[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--surface-soft);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+    }
+
+    .character-emoji { display: block; margin-bottom: 6px; font-size: 2.2rem; }
+    .character-preview { display: grid; height: 82px; margin-bottom: 6px; place-items: center; }
+    .character-preview .avatar-art { width: 78px; height: 78px; }
+    .hero-art .avatar-art { width: 112px; height: 112px; }
+    .student-badge span:first-child .avatar-art { display: block; width: 42px; height: 42px; }
+    .stage-icon .avatar-art { display: block; width: 46px; height: 46px; }
+    .avatar-art { display: block; }
+
+    .name-field { max-width: 360px; margin: 0 auto 22px; text-align: right; }
+    .name-field label { display: block; margin-bottom: 8px; font-weight: 800; text-align: center; }
+    .name-field input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    .name-hint { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
+    .primary-button:disabled { cursor: not-allowed; opacity: .52; transform: none; }
+
+    .primary-button, .secondary-button {
+      min-height: 48px;
+      padding: 12px 24px;
+      border-radius: 15px;
+      font-weight: 800;
+    }
+
+    .primary-button { background: var(--primary); color: var(--button-text); }
+    :root[data-theme="dark"] .primary-button { color: var(--button-text); }
+    .primary-button:hover { background: var(--primary-dark); }
+    .secondary-button { border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+
+    .map { padding: clamp(20px, 5vw, 36px); }
+    .map-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .student-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      font-weight: 800;
+    }
+
+    .student-badge span:first-child { font-size: 1.65rem; }
+    .progress-copy { color: var(--muted); }
+    .welcome-message {
+      margin: 16px 0;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 800;
+      text-align: center;
+    }
+    .stage-list { display: grid; gap: 12px; margin-top: 24px; }
+
+    .stage-button {
+      position: relative;
+      display: flex;
+      width: 100%;
+      align-items: center;
+      gap: 14px;
+      padding: 17px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+    }
+
+    .journey-route {
+      position: relative;
+      display: grid;
+      gap: 18px;
+      padding: 18px 0;
+    }
+    .journey-route::before {
+      position: absolute;
+      top: 18px;
+      bottom: 18px;
+      right: 50%;
+      border-right: 5px dashed var(--primary);
+      content: "";
+      opacity: .42;
+    }
+    .journey-route > .stage-button {
+      z-index: 1;
+      width: calc(50% - 36px);
+      min-height: 88px;
+      margin: 0;
+    }
+    .journey-route > .stage-button:nth-child(odd) { margin-inline-end: calc(50% + 36px); }
+    .journey-route > .stage-button:nth-child(even) { margin-inline-start: calc(50% + 36px); }
+    .journey-route > .stage-button::after {
+      position: absolute;
+      top: 50%;
+      width: 38px;
+      border-top: 3px dashed var(--primary);
+      content: "";
+      opacity: .42;
+    }
+    .journey-route > .stage-button:nth-child(odd)::after { inset-inline-end: -38px; }
+    .journey-route > .stage-button:nth-child(even)::after { inset-inline-start: -38px; }
+
+    .stage-button:disabled { cursor: not-allowed; opacity: .58; }
+    .stage-icon { display: grid; width: 48px; height: 48px; flex: 0 0 48px; place-items: center; border-radius: 15px; background: var(--surface-soft); font-size: 1.5rem; }
+    .stage-copy { flex: 1; }
+    .stage-copy strong, .stage-copy small { display: block; }
+    .stage-copy small { margin-top: 5px; color: var(--muted); }
+    .stage-status { font-weight: 800; color: var(--primary); }
+
+    .quiz { padding: clamp(20px, 5vw, 36px); }
+    .quiz-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+    }
+
+    .progress-track { height: 10px; margin: 15px 0 26px; overflow: hidden; border-radius: 99px; background: var(--surface-soft); }
+    .progress-bar { height: 100%; border-radius: inherit; background: var(--primary); transition: width .25s; }
+    .question-illustration {
+      display: block;
+      width: min(100%, 560px);
+      max-height: 250px;
+      margin: 4px auto 18px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--surface-soft);
+      object-fit: contain;
+    }
+    .question-title { display: flex; align-items: flex-start; gap: 10px; line-height: 1.6; }
+    .question-title h2 { flex: 1; margin: 0; font-size: clamp(1.25rem, 4vw, 1.8rem); }
+    .answers { display: grid; gap: 11px; margin: 24px 0; }
+
+    .choice {
+      padding: 15px 17px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: right;
+    }
+
+    .choice:disabled { cursor: default; }
+    .choice.correct { border-color: var(--success); background: var(--success-bg); }
+    .choice.incorrect { border-color: var(--error); background: var(--error-bg); }
+    .choice strong, .choice small { display: block; }
+    .choice small { margin-top: 7px; color: var(--muted); line-height: 1.65; }
+    .feedback { min-height: 28px; margin: 0 0 16px; font-weight: 800; }
+    .feedback.good { color: var(--success); }
+    .feedback.bad { color: var(--error); }
+    .quiz-actions { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .score-card { padding: 10px 14px; border-radius: 15px; background: var(--surface-soft); font-weight: 800; }
+    .earned-awards { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 0; color: var(--muted); line-height: 1.7; }
+    .badge-card {
+      display: flex;
+      min-width: 190px;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: var(--surface);
+      box-shadow: 0 6px 16px rgb(45 53 103 / 8%);
+      text-align: right;
+    }
+    .badge-art { width: 54px; height: 62px; flex: 0 0 54px; }
+    .badge-card-copy strong, .badge-card-copy small { display: block; }
+    .badge-card-copy small { margin-top: 3px; color: var(--muted); }
+    .award-token { font-size: 1.6rem; }
+    .result-reward .badge-card { width: fit-content; margin: 14px auto 0; }
+    .stage-reward { color: var(--primary) !important; font-weight: 700; }
+    .fill-row { display: grid; gap: 10px; }
+    .fill-row input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    .simulation-intro { color: var(--muted); line-height: 1.7; }
+    .simulation-steps { display: grid; gap: 10px; margin: 20px 0; padding: 0; list-style: none; }
+    .simulation-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: var(--surface);
+      cursor: grab;
+      touch-action: manipulation;
+    }
+    .simulation-step.dragging { opacity: .5; }
+    .simulation-step.drag-target { border-color: var(--primary); background: var(--surface-soft); }
+    .simulation-step-number {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      place-items: center;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      color: var(--primary);
+      font-weight: 900;
+    }
+    .simulation-step-label { flex: 1; line-height: 1.6; }
+    .simulation-step-controls { display: grid; gap: 5px; }
+    .step-move-button {
+      width: 38px;
+      min-height: 34px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .step-move-button:disabled { cursor: not-allowed; opacity: .4; }
+    .simulation-check-button { width: 100%; }
+    .result-view { padding: 20px 4px; text-align: center; }
+    .result-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+    .result-emoji { margin-bottom: 12px; font-size: 4rem; }
+    .result-reward { margin: 18px 0; padding: 16px; border-radius: 18px; background: var(--surface-soft); line-height: 1.8; }
+    .hidden { display: none !important; }
+    .notice { margin-top: 16px; color: var(--muted); font-size: .88rem; line-height: 1.7; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 2px var(--hover-glow), 0 0 18px var(--hover-glow);
+    }
+
+    @media (max-width: 520px) {
+      .app { width: min(100% - 20px, 900px); padding-top: 12px; }
+      .topbar { margin-bottom: 14px; }
+      .journey-route > .stage-button { width: calc(50% - 26px); min-height: 96px; padding: 11px; }
+      .journey-route > .stage-button:nth-child(odd) { margin-inline-end: calc(50% + 26px); }
+      .journey-route > .stage-button:nth-child(even) { margin-inline-start: calc(50% + 26px); }
+      .journey-route > .stage-button:nth-child(odd)::after { inset-inline-end: -28px; width: 28px; }
+      .journey-route > .stage-button:nth-child(even)::after { inset-inline-start: -28px; width: 28px; }
+      .stage-copy strong { font-size: .88rem; }
+      .stage-copy small { font-size: .75rem; }
+      .stage-icon { width: 40px; height: 40px; flex-basis: 40px; }
+      .stage-icon .avatar-art { width: 38px; height: 38px; }
+      .quiz-actions > button { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🛡️</span><span>أبطال السلامة الرقمية</span></div>
+      <div class="toolbar" aria-label="إعدادات اللعبة">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="تفعيل الوضع الداكن" title="الوضع الداكن">🌙</button>
+        <button class="icon-button" id="sound-toggle" type="button" aria-label="كتم الصوت" title="كتم الصوت">🔊</button>
+      </div>
+    </header>
+
+    <section class="panel welcome" id="welcome-screen">
+      <div class="hero-art" id="welcome-avatar" aria-hidden="true">👦🏻</div>
+      <h1>مستعد تحمي نفسك على الإنترنت؟</h1>
+      <p class="lead">اختر بطلك وتعلّم كيف تتصرف بأمان، واكسب النقاط والشارات في كل مستوى!</p>
+      <p class="section-label">اختر شخصيتك</p>
+      <div class="character-picker" role="group" aria-label="اختيار الشخصية">
+        <button class="character-option" type="button" data-character="boy" aria-pressed="true">
+          <span class="character-preview" id="boy-preview" aria-hidden="true"></span>ولد
+        </button>
+        <button class="character-option" type="button" data-character="girl" aria-pressed="false">
+          <span class="character-preview" id="girl-preview" aria-hidden="true"></span>بنت
+        </button>
+      </div>
+      <div class="name-field hidden" id="name-field">
+        <label for="player-name">أكتب اسمك هنا</label>
+        <input id="player-name" type="text" maxlength="24" autocomplete="nickname" placeholder="اسمك هنا">
+        <p class="name-hint">سيظهر اسمك في الخريطة ونرحّب بك عند بدء الرحلة.</p>
+      </div>
+      <button class="primary-button" id="start-button" type="button" disabled>ابدأ الرحلة 🚀</button>
+      <p class="notice">يمكنك تغيير الشخصية أو إعدادات الصوت والوضع في أي وقت.</p>
+    </section>
+
+    <section class="panel map hidden" id="map-screen" aria-labelledby="map-title">
+      <div class="map-heading">
+        <div>
+          <h1 id="map-title">خريطة المستويات</h1>
+          <p class="progress-copy" id="progress-copy"></p>
+        </div>
+        <div class="student-badge"><span id="map-avatar" aria-hidden="true">👦🏻</span><span id="student-name">البطل</span></div>
+      </div>
+      <p class="welcome-message hidden" id="welcome-message" aria-live="polite"></p>
+      <p class="score-card" id="score-card" aria-live="polite"></p>
+      <div class="earned-awards" id="earned-awards" aria-label="الجوائز التي حصلت عليها"></div>
+      <div class="stage-list" id="stage-list"></div>
+      <p class="notice">يفتح المستوى التالي بعد إنهاء جميع أسئلة المستوى أو خطواته.</p>
+      <button class="secondary-button" id="change-character" type="button">تغيير الشخصية</button>
+    </section>
+
+    <section class="panel quiz hidden" id="quiz-screen" aria-labelledby="question-text">
+      <div class="quiz-top">
+        <button class="secondary-button" id="back-to-map" type="button">← الخريطة</button>
+        <span id="question-count"></span>
+      </div>
+      <div id="activity-view">
+        <div class="progress-track" role="progressbar" aria-label="تقدم المستوى" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <img class="question-illustration hidden" id="question-illustration" alt="">
+        <div class="question-title">
+          <h2 id="question-text"></h2>
+        </div>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="quiz-actions">
+          <span class="student-badge"><span id="quiz-avatar" aria-hidden="true">👦🏻</span><span id="quiz-student-name">البطل</span></span>
+          <button class="primary-button hidden" id="next-button" type="button">السؤال التالي</button>
+        </div>
+      </div>
+      <div class="result-view hidden" id="result-view" aria-live="polite">
+        <div class="result-emoji" id="result-emoji" aria-hidden="true">🎉</div>
+        <h2 id="result-title"></h2>
+        <div class="result-reward" id="result-reward"></div>
+        <div class="result-actions">
+          <button class="primary-button hidden" id="retry-level-button" type="button">إعادة المستوى</button>
+          <button class="secondary-button" id="result-map-button" type="button">العودة إلى خريطة المستويات</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
